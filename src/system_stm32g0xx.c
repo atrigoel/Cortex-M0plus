@@ -173,6 +173,52 @@ void SystemInit(void)
 #else
   SCB->VTOR = FLASH_BASE | VECT_TAB_OFFSET; /* Vector Table Relocation in Internal FLASH */
 #endif
+
+  /* 40 MHz requires one wait state. */
+  FLASH->ACR = (FLASH->ACR & ~FLASH_ACR_LATENCY) |
+               FLASH_ACR_LATENCY_1 | FLASH_ACR_PRFTEN | FLASH_ACR_ICEN;
+
+  /* HSI16 remains the PLL source; switch back to HSI before changing PLL. */
+  RCC->CFGR = (RCC->CFGR & ~(RCC_CFGR_SW | RCC_CFGR_HPRE | RCC_CFGR_PPRE));
+  while ((RCC->CFGR & RCC_CFGR_SWS) != 0U)
+  {
+  }
+
+  RCC->CR |= RCC_CR_HSION;
+  while ((RCC->CR & RCC_CR_HSIRDY) == 0U)
+  {
+  }
+
+  /* Disable PLL and configure HSI16 * 10 / 4 = 40 MHz. */
+  RCC->CR &= ~RCC_CR_PLLON;
+  while ((RCC->CR & RCC_CR_PLLRDY) != 0U)
+  {
+  }
+
+  RCC->PLLCFGR = RCC_PLLCFGR_PLLSRC_HSI |
+                 (10UL << RCC_PLLCFGR_PLLN_Pos) |
+                 RCC_PLLCFGR_PLLREN |
+                 (3UL << RCC_PLLCFGR_PLLR_Pos);
+
+  RCC->CR |= RCC_CR_PLLON;
+  uint32_t pll_timeout = 100000U;
+  while (((RCC->CR & RCC_CR_PLLRDY) == 0U) && (pll_timeout != 0U))
+  {
+    --pll_timeout;
+  }
+
+  if ((RCC->CR & RCC_CR_PLLRDY) != 0U)
+  {
+    RCC->CFGR = (RCC->CFGR & ~RCC_CFGR_SW) | RCC_CFGR_SW_1;
+    uint32_t switch_timeout = 100000U;
+    while (((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_1) &&
+           (switch_timeout != 0U))
+    {
+      --switch_timeout;
+    }
+  }
+
+  SystemCoreClockUpdate();
 }
 
 /**
