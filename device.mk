@@ -15,6 +15,7 @@ DEVICE ?= STM32G030F6P6
 # STARTUP      : startup / vector table for this part.
 ifeq ($(shell printf '%s' "$(DEVICE)" | cut -c 1-7)XX,STM32G0XX)
 	CORE			?= cortex-m0plus
+	PYOCD_TARGET	?= $(shell printf '%s' "$(DEVICE)" | cut -c 1-12 | tr '[:upper:]' '[:lower:]')x
 	CMSIS_FAMILY	?= $(shell printf '%s' "$(DEVICE)" | cut -c 1-7)xx
 	DEVICE_FAMILY	?= $(shell printf '%s' "$(DEVICE)" | cut -c 1-9)xx
 	LDSCRIPT		?= ldscripts/$(DEVICE).ld

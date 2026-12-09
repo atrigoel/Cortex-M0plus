@@ -14,6 +14,7 @@ AS  = $(PREFIX)gcc -x assembler-with-cpp
 CP  = $(PREFIX)objcopy
 SZ  = $(PREFIX)size
 GDB = $(PREFIX)gdb
+PYOCD = pyocd
 
 ifeq ($(USE_CPP),1)
 LD = $(CXX)
@@ -58,7 +59,7 @@ MCU = $(CPU) -mthumb $(FLOAT_ABI)
 C_INCLUDES = \
   -Iinc \
   -Ilib/CMSIS/Core/inc \
-  -Ilib/CMSIS/Device/$(CMSIS_FAMILY)/inc \
+  -Ilib/CMSIS/Devices/$(CMSIS_FAMILY)/inc \
   -Ilib/Devices/$(CMSIS_FAMILY)/inc
 
 ######################################
@@ -72,7 +73,7 @@ C_SOURCES += $(STARTUP)
 ######################################
 COMMON_FLAGS = $(MCU) $(OPT) -Wall -Wextra -Wshadow \
                -fdata-sections -ffunction-sections \
-			   -D$(DEVICE) 
+			   -D$(DEVICE_FAMILY)
 
 ifeq ($(USE_STDPERILIB),1)
 	COMMON_FLAGS +=  -DUSE_STDPERIPH_DRIVER 
@@ -141,6 +142,10 @@ $(BUILD_DIR):
 size: $(BUILD_DIR)/$(TARGET).elf
 	$(SZ) -A $<
 
+.PHONY: flash
+flash: $(BUILD_DIR)/$(TARGET).elf
+	$(PYOCD) flash -t $(PYOCD_TARGET) $(if $(PYOCD_UNIQUE_ID),-u $(PYOCD_UNIQUE_ID)) -e sector $<
+
 .PHONY: clean
 clean:
 	$(RMDIR)
@@ -160,6 +165,7 @@ config:
 	@echo "CMSIS_FAMILY = $(CMSIS_FAMILY)"
 	@echo "STARTUP      = $(STARTUP)"
 	@echo "LDSCRIPT     = $(LDSCRIPT)"
+	@echo "PYOCD_TARGET = $(PYOCD_TARGET)"
 
 # Include auto-generated header dependencies
 -include $(wildcard $(BUILD_DIR)/*.d)
