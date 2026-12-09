@@ -1,0 +1,56 @@
+# Build output
+/build/
+
+# Compiled objects and dependencies
+*.o
+*.obj
+*.d
+*.su
+
+# Static libraries
+*.a
+*.lib
+
+# Embedded application and debug files
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.srec
+*.mot
+*.eep
+*.out
+
+# Debug and analysis artifacts
+*.axf
+*.crf
+*.dep
+*.dbgconf
+*.launch
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Core dumps
+core
+core.*
+
+# Documents
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
