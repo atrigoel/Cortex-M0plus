@@ -1,5 +1,5 @@
 /* =============================================================================
- *  Minimal startup for STM32F0x1 (Cortex-M0) -- pure C version.
+ *  Minimal startup for STM32G0x0xx (Cortex-M0+) -- pure C version.
  *    - Defines the interrupt vector table (.isr_vector).
  *    - Reset_Handler: copies .data, zeroes .bss, runs SystemInit, 
  *      then calls main().
@@ -31,9 +31,6 @@ extern int main(void);              /* application entry point          */
 /* extern void __libc_init_array(void); */ /* newlib: C++ ctors, constructor attrs */
 
 
-/* ------------------------------------------------------------------------------
-*   External routines called during startup
-*  --------------------------------------------------------------------------- */
 __attribute__((naked, noreturn))
 void Reset_Handler(void)
 {
@@ -69,10 +66,9 @@ void Reset_Handler_C(void)
      * above when using newlib features that need it. */
     /* __libc_init_array(); */
 
-    /* Jump to application */
     main();
 
-    /* If main returns, spin forever */
+    /*unforseen Trap*/
     for (;;) {
     }
 }
@@ -118,7 +114,7 @@ DEFAULT_HANDLER(SVC_Handler);
 DEFAULT_HANDLER(PendSV_Handler);
 DEFAULT_HANDLER(SysTick_Handler);
 
-/* STM32F0x1 external interrupts */
+/* STM32G0x0 external interrupts */
 DEFAULT_HANDLER(WWDG_IRQHandler);
 DEFAULT_HANDLER(RTC_TAMP_IRQHandler);
 DEFAULT_HANDLER(FLASH_IRQHandler);
@@ -149,7 +145,7 @@ DEFAULT_HANDLER(USART3_4_IRQHandler);
 
 
 /* --------------------------------------------------------------------------
- *  Interrupt vector table for STM32F0x1
+ *  Interrupt vector table for STM32G0x0xx
  *
  *  Placed at the very start of FLASH by the linker (.isr_vector section).
  *  Entry 0 is the initial stack pointer; the CPU loads it into SP at reset.
