@@ -3,6 +3,10 @@
 ######################################
 TARGET = firmware
 
+# Extra flags to configure or test
+#parts of software
+EXTRA_FLAGS = -DDEBUG_CLOCK
+
 ######################################
 # toolchain
 ######################################
@@ -90,9 +94,12 @@ ifeq ($(LTO),1)
 COMMON_FLAGS += -flto
 endif
 
-CFLAGS   = $(COMMON_FLAGS) $(C_INCLUDES) -std=c11 -MMD -MP 
+CFLAGS   = $(COMMON_FLAGS) $(C_INCLUDES) $(EXTRA_FLAGS) -std=c11 -MMD -MP 
+######################################
+# -nostartfiles : prevents gcc from generating startup files
+######################################
 LDFLAGS = $(MCU) -T$(LDSCRIPT) \
-          -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--cref -Wl,--gc-sections 
+          -Wl,-Map=$(BUILD_DIR)/$(TARGET).map,--cref -Wl,--gc-sections -nostartfiles
 
 ######################################
 # build directories / object lists
@@ -124,6 +131,11 @@ $(BUILD_DIR)/%.o: %.c Makefile | $(BUILD_DIR)
 
 $(BUILD_DIR)/$(TARGET).elf: $(OBJECTS) Makefile
 	$(LD) $(OBJECTS) $(LDFLAGS) $(LIBS) -o $@
+	$(SZ)  $@
+	@echo ""
+	@echo "***********************"
+	@echo "Detailed Size Breakdown"
+	@echo "***********************"
 	$(SZ) -A $@
 
 $(BUILD_DIR)/%.hex: $(BUILD_DIR)/%.elf | $(BUILD_DIR)
@@ -140,6 +152,11 @@ $(BUILD_DIR):
 ######################################
 .PHONY: size
 size: $(BUILD_DIR)/$(TARGET).elf
+	$(SZ) $<
+	@echo ""
+	@echo "***********************"
+	@echo "Detailed Size Breakdown"
+	@echo "***********************"
 	$(SZ) -A $<
 
 .PHONY: flash

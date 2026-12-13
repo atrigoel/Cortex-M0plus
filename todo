@@ -1,0 +1,6 @@
+#configure AHB and APB clocks
+#configure SYSTICK an add exact delay
+#configure USART
+#configure ADC with DMA
+#configure SPI
+#configure 128MHz timer
